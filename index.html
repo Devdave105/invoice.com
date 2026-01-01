@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Invoice Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header__logo">Smart Invoice</div>
+        <nav class="header__nav">
+            <ul class="header__nav-list">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#pricing">Pricing</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+        <button class="header__upgrade btn btn--accent">Upgrade to Pro</button>
+        <button class="header__hamburger" aria-label="Open menu">
+            <span class="header__hamburger-line"></span>
+            <span class="header__hamburger-line"></span>
+            <span class="header__hamburger-line"></span>
+        </button>
+    </header>
+
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay"></div>
+
+    <div class="mobile-menu">
+        <ul class="mobile-menu__list">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><button class="mobile-menu__upgrade btn btn--accent">Upgrade to Pro</button></li>
+        </ul>
+    </div>
+
+    <main class="main">
+        <section class="editor">
+            <h1 class="editor__title">Create Invoice</h1>
+            <form class="editor__form">
+                <div class="form-group">
+                    <label for="business-name">Business Name</label>
+                    <input type="text" id="business-name" placeholder="Your Business">
+                </div>
+                <div class="form-group">
+                    <label for="business-email">Business Email</label>
+                    <input type="email" id="business-email" placeholder="email@business.com">
+                </div>
+                <div class="form-group">
+                    <label for="client-name">Client Name</label>
+                    <input type="text" id="client-name" placeholder="Client Name">
+                </div>
+                <div class="form-group">
+                    <label for="invoice-number">Invoice Number</label>
+                    <input type="text" id="invoice-number" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="invoice-date">Invoice Date</label>
+                    <input type="date" id="invoice-date">
+                </div>
+                <div class="form-group">
+                    <label for="currency">Currency</label>
+                    <select id="currency">
+                        <option value="USD">$ USD</option>
+                        <option value="EUR">€ EUR</option>
+                        <option value="GBP">£ GBP</option>
+                        <option value="NGN">₦ NGN</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tax">Tax (%)</label>
+                    <input type="number" id="tax" min="0" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="discount">Discount (%)</label>
+                    <input type="number" id="discount" min="0" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes / Terms</label>
+                    <textarea id="notes" rows="4" placeholder="Payment terms, thank you note, etc."></textarea>
+                </div>
+
+                <h2 class="editor__subtitle">Line Items</h2>
+                <table class="items-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="items-body"></tbody>
+                </table>
+                <button type="button" class="btn btn--secondary" id="add-item">+ Add Item</button>
+
+                <div class="editor__actions">
+                    <button type="button" class="btn btn--secondary" id="reset-invoice">Reset Invoice</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="preview">
+            <h1 class="preview__title">Live Preview</h1>
+            <div class="preview__content" id="preview-content">
+                <div class="preview__header">
+                    <div class="preview__logo-placeholder" id="preview-logo"></div>
+                    <div class="preview__business">
+                        <h2 id="preview-business-name">Your Business</h2>
+                        <p id="preview-business-email">email@business.com</p>
+                    </div>
+                </div>
+
+                <div class="preview__details">
+                    <div>
+                        <p><strong>Bill To:</strong></p>
+                        <p id="preview-client-name">Client Name</p>
+                    </div>
+                    <div>
+                        <p><strong>Invoice #:</strong> <span id="preview-invoice-number"></span></p>
+                        <p><strong>Date:</strong> <span id="preview-invoice-date"></span></p>
+                    </div>
+                </div>
+
+                <table class="preview__table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="preview-items"></tbody>
+                </table>
+
+                <div class="preview__summary">
+                    <p>Subtotal: <span id="preview-subtotal">₦0.00</span></p>
+                    <p>Tax (<span id="preview-tax-rate">0</span>%): <span id="preview-tax">₦0.00</span></p>
+                    <p>Discount (<span id="preview-discount-rate">0</span>%): <span id="preview-discount">₦0.00</span></p>
+                    <hr>
+                    <p class="preview__total-line"><strong>Total:</strong> <span id="preview-total">₦0.00</span></p>
+                </div>
+
+                <div class="preview__notes">
+                    <p><strong>Notes:</strong></p>
+                    <p id="preview-notes"></p>
+                </div>
+
+                <div class="preview__watermark" id="preview-watermark">
+                    FREE VERSION — UPGRADE TO REMOVE
+                </div>
+            </div>
+        </section>
+
+        <section class="actions">
+            <button class="btn btn--accent" id="download-pdf" data-tooltip="Available in Pro">Download PDF</button>
+            <button class="btn btn--secondary" id="remove-watermark" data-tooltip="Available in Pro">Remove Watermark</button>
+            <label class="btn btn--secondary" id="upload-logo-label" data-tooltip="Available in Pro">
+                Upload Logo
+                <input type="file" id="upload-logo" accept="image/*" hidden>
+            </label>
+            <button class="btn btn--accent" id="upgrade-pro">Upgrade to Pro</button>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Developed by David Akpan</p>
+    </footer>
+
+    <div class="modal" id="upgrade-modal">
+        <div class="modal__content">
+            <h2>Upgrade to Pro</h2>
+            <p>Unlock professional features:</p>
+            <ul>
+                <li>Download PDF invoices</li>
+                <li>Remove watermark</li>
+                <li>Upload custom logo</li>
+                <li>Unlimited invoices</li>
+            </ul>
+            <p><strong>For testing:</strong> Click below to simulate Pro access (saved locally).</p>
+            <button class="btn btn--accent" id="simulate-upgrade">Activate Pro Mode (Demo)</button>
+            <button class="btn btn--secondary" id="close-modal">Close</button>
+        </div>
+    </div>
+
+
+        </section>
+
+    <!-- Upgraded Pricing & Payment Section -->
+    <section id="pricing" class="pricing-section">
+        <div class="pricing-container">
+            <h2 class="pricing-title">Upgrade to Pro</h2>
+            <p class="pricing-subtitle">Unlock full professional features — no watermarks, PDF downloads, custom logo, and more.</p>
+
+            <div class="pricing-plans">
+                <div class="plan-card free">
+                    <h3>Free Plan</h3>
+                    <div class="price">₦0 <span>/ forever</span></div>
+                    <ul class="features-list">
+                        <li>Unlimited invoice creation</li>
+                        <li>Live professional preview</li>
+                        <li>Multi-currency support</li>
+                        <li>Auto calculations</li>
+                        <li class="strikethrough">PDF export</li>
+                        <li class="strikethrough">Custom logo</li>
+                        <li class="strikethrough">No watermark</li>
+                    </ul>
+                    <button class="btn btn--secondary" disabled>Current Plan</button>
+                </div>
+
+                <div class="plan-card pro recommended">
+                    <div class="recommended-badge">RECOMMENDED</div>
+                    <h3>Pro Lifetime</h3>
+                    <div class="price">₦15,000 <span>/ one-time</span></div>
+                    <p class="lifetime-note">Pay once, use forever. No subscriptions.</p>
+                    <ul class="features-list">
+                        <li>Everything in Free</li>
+                        <li><strong>Remove watermark</strong></li>
+                        <li><strong>Download PDF invoices</strong></li>
+                        <li><strong>Upload your logo</strong></li>
+                        <li><strong>Professional branding</strong></li>
+                        <li><strong>Priority email support</strong></li>
+                        <li><strong>Lifetime updates</strong></li>
+                    </ul>
+                    <button class="btn btn--accent upgrade-btn" id="open-payment-modal">Upgrade to Pro</button>
+                </div>
+            </div>
+
+            <div class="trust-note">
+                <p>Trusted by freelancers and small businesses across Nigeria</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+        <h2>Contact & Support</h2>
+        <p>Need help or have questions? Reach out anytime.</p>
+        <p><strong>Email:</strong> <a href="mailto:support@smartinvoice.ng">support@smartinvoice.ng</a></p>
+        <p><strong>WhatsApp:</strong> <a href="https://wa.me/2349031538922" target="_blank">+234 903 153 8922</a></p>
+        <p>Developed with ❤️ by <strong>David Akpan</strong></p>
+    </section>
+</main>
+
+
+    <!-- Payment Modal -->
+    <div class="modal" id="payment-modal">
+        <div class="modal__content payment-modal">
+            <h2>Upgrade to Pro — ₦15,000 (One-time)</h2>
+            <p>Pay securely via bank transfer or debit card.</p>
+
+            <div class="payment-options">
+                <div class="payment-method">
+                    <h3>Bank Transfer</h3>
+                    <div class="account-details">
+                        <p><strong>Bank:</strong> GTBank</p>
+                        <p><strong>Account Name:</strong> David Akpan</p>
+                        <p><strong>Account Number:</strong> 0123456789</p>
+                        <p><strong>Amount:</strong> ₦15,000</p>
+                    </div>
+                    <p class="instruction">After payment, send proof (screenshot) to <a href="https://wa.me/2348123456789">WhatsApp</a> or email. Access granted within minutes.</p>
+                </div>
+
+                <div class="payment-method card">
+                    <h3>Pay with Card</h3>
+                    <p>Coming soon — secure payment via Paystack</p>
+                    <button class="btn btn--accent" disabled>Card Payment (Soon)</button>
+                    <p class="small-note">For now, please use bank transfer.</p>
+                </div>
+            </div>
+
+            <button class="btn btn--secondary" id="close-payment-modal">Close</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
